@@ -124,6 +124,14 @@ class YOLOv8_adapter(ModuleRunner):
 
         elif data.command == "custom":                  # Perform custom object detection
 
+            # The custom model list is only ever populated by the "list-custom"
+            # command, so a freshly started module would report "No custom models
+            # found" for every request until a client happened to call
+            # /v1/vision/custom/list. Populate it on demand instead.
+            # _list_custom_models() only re-scans the directory once a minute.
+            if not self.custom_model_names:
+                self._list_custom_models()
+
             if not self.custom_model_names:
                 return { "success": False, "error": "No custom models found" }
 
