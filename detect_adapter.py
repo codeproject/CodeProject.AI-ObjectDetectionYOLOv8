@@ -124,6 +124,11 @@ class YOLOv8_adapter(ModuleRunner):
 
         elif data.command == "custom":                  # Perform custom object detection
 
+            # Refresh the cached model list (throttled to once a minute). Without this the
+            # cache is only filled by a list-custom call, so after a restart every custom
+            # request failed with "No custom models found" until someone listed models.
+            self._list_custom_models()
+
             if not self.custom_model_names:
                 return { "success": False, "error": "No custom models found" }
 
